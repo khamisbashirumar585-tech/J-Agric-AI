@@ -1,0 +1,31 @@
+# Render Blueprint: deploys J-AGRIC AI as ONE Docker web service that serves the website and the API.
+# The database is NOT created here. Use a managed PostgreSQL (Neon, Supabase or Render)
+# and paste its connection string when Render asks for DATABASE_URL.
+services:
+  - type: web
+    name: j-agric-ai
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    plan: free
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: SECRET_KEY
+        generateValue: true          # Render creates a long random value for you
+      - key: TRUST_PROXY
+        value: "true"                # Render sits behind a proxy; needed for correct client IPs
+      - key: DATABASE_URL
+        sync: false                  # paste your PostgreSQL connection string
+      - key: BOOTSTRAP_ADMIN_PHONE
+        sync: false                  # phone number of the first super administrator
+      - key: BOOTSTRAP_ADMIN_NAME
+        value: Platform Administrator
+      - key: BOOTSTRAP_ADMIN_PASSWORD
+        sync: false                  # at least 10 characters; delete this variable after first sign-in
+      - key: AI_PROVIDER
+        value: stub                  # change to "anthropic" once ANTHROPIC_API_KEY is set
+      - key: ANTHROPIC_API_KEY
+        sync: false                  # optional; leave empty while AI_PROVIDER=stub
